@@ -19,7 +19,7 @@ Route::get('/', function () {
 Route::middleware('auth')->group(function () {
     // routes du controller FilmsController
     Route::get('/films', [FilmsController::class, 'films'])->name('films');
-    Route::get('/films/{film}', [FilmController::class, 'show'])->name('film.show');
+    Route::get('/film/{film}', [FilmController::class, 'show'])->name('film.show');
     // routes du controller GenreController
     Route::get('/genres', [GenreController::class, 'genres'])->name('genres');
     Route::get('/genre/{genre}', [GenreController::class, 'show'])
