@@ -6,20 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('historique_membre', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->integer('id_historique')->autoIncrement();
+            $table->primary('id_historique');
+            $table->integer('id_membre')->index();
+            $table->integer('id_seance')->index();
+            $table->dateTime('date');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('historique_membre');

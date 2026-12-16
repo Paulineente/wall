@@ -6,20 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('forfaits', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->integer('id_forfait')->autoIncrement();
+            $table->primary('id_forfait');
+            $table->string('nom');
+            $table->string('resum');
+            $table->integer('prix');
+            $table->integer('duree_jours');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('forfaits');

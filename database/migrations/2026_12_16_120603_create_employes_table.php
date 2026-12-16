@@ -6,20 +6,16 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('employes', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->integer('id_employe')->autoIncrement();
+            $table->primary('id_employe');
+            $table->integer('id_personne')->index();
+            $table->integer('id_fonction')->index();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('employes');
