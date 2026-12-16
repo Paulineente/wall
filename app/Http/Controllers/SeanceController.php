@@ -10,7 +10,6 @@ use App\Models\Employe;
 
 class SeanceController extends Controller
 {
-    // Afficher toutes les séances
     public function index()
     {
         $seances = Seance::with([
@@ -24,7 +23,6 @@ class SeanceController extends Controller
         return view('seances', ['seances' => $seances]);
     }
 
-    // Afficher le formulaire de création
     public function create()
     {
         $films = Film::all();
@@ -39,7 +37,6 @@ class SeanceController extends Controller
         ]);
     }
 
-    // Enregistrer une nouvelle séance
     public function store(Request $request)
     {
         $donnees = $request->validate([
