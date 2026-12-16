@@ -58,6 +58,23 @@
                             {{ $seance->agentMenage?->personne?->prenom }}
                             {{ $seance->agentMenage?->personne?->nom }}
                         </p>
+                        <div class="flex gap-4 mt-4">
+                            <a href="{{ route('seances.edit', $seance) }}"
+                            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                Modifier
+                            </a>
+
+                            <form method="POST" action="{{ route('seances.destroy', $seance) }}"
+                                onsubmit="return confirm('Voulez-vous vraiment supprimer cette séance ?')">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit"
+                                        class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                                    Supprimer
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 @empty
                     <p>Aucune séance n'est actuellement enregistrée.</p>
