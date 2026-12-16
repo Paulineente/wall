@@ -55,6 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mes-reservations/{reservation}/paiement', [ReservationController::class, 'checkout'])->name('reservations.checkout');
     Route::get('/mes-reservations/{reservation}/paiement-reussi', [ReservationController::class, 'success'])->name('reservations.success');
     Route::get('/mes-reservations/{reservation}/paiement-annule', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+    Route::get('/mes-reservations/{reservation}/billet', [ReservationController::class, 'ticket'])->name('reservations.ticket');
     });
 
 require __DIR__.'/auth.php';

@@ -16,6 +16,7 @@ class Reservation extends Model
         'stripe_checkout_session_id',
         'stripe_payment_intent_id',
         'paid_at',
+        'ticket_path',
     ];
 
     public function user(): BelongsTo

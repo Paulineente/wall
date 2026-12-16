@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\ReservationPaid;
 use App\Models\Reservation;
 use App\Models\Seance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Stripe\StripeClient;
 use Stripe\Webhook;
 use Stripe\Exception\SignatureVerificationException;
@@ -129,6 +131,25 @@ class ReservationController extends Controller
             ->with('status', 'Paiement annulé. Ta réservation reste en attente.');
     }
 
+    public function ticket(Reservation $reservation)
+    {
+        abort_unless($reservation->user_id === auth()->id(), 403);
+
+        abort_unless(
+            $reservation->statut === 'payee' &&
+            $reservation->ticket_path &&
+            Storage::disk('local')->exists($reservation->ticket_path),
+            404
+        );
+
+        return Storage::disk('local')->response(
+            $reservation->ticket_path,
+            'billet-reservation-' . $reservation->id . '.pdf',
+            ['Content-Type' => 'application/pdf'],
+            'inline'
+        );
+    }
+
     public function webhook(Request $request)
     {
         try {
@@ -152,21 +173,34 @@ class ReservationController extends Controller
 
                 if (
                     $reservation &&
-                    $reservation->statut === 'en_attente' &&
                     (string) ($session->metadata->reservation_id ?? '') === (string) $reservation->id &&
                     (string) ($session->metadata->user_id ?? '') === (string) $reservation->user_id &&
                     (int) $session->amount_total === (int) round($reservation->montant_total * 100) &&
                     $session->currency === 'eur'
                 ) {
-                    $paymentIntent = $session->payment_intent;
+                    if ($reservation->statut === 'en_attente') {
+                        $paymentIntent = $session->payment_intent;
 
-                    $reservation->update([
-                        'statut' => 'payee',
-                        'stripe_payment_intent_id' => is_string($paymentIntent)
-                            ? $paymentIntent
-                            : ($paymentIntent->id ?? null),
-                        'paid_at' => now(),
-                    ]);
+                        $reservation->update([
+                            'statut' => 'payee',
+                            'stripe_payment_intent_id' => is_string($paymentIntent)
+                                ? $paymentIntent
+                                : ($paymentIntent->id ?? null),
+                            'paid_at' => now(),
+                        ]);
+                    }
+
+                    $reservation->refresh();
+
+                    if (
+                        $reservation->statut === 'payee' &&
+                        (
+                            !$reservation->ticket_path ||
+                            !Storage::disk('local')->exists($reservation->ticket_path)
+                        )
+                    ) {
+                        ReservationPaid::dispatch($reservation);
+                    }
                 }
             }
         }

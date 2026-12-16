@@ -67,6 +67,17 @@
                                    class="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
                                     Procéder au paiement
                                 </a>
+                            @elseif ($reservation->statut === 'payee' && $reservation->ticket_path)
+                                <a href="{{ route('reservations.ticket', $reservation->id) }}"
+                                   target="_blank"
+                                   rel="noopener"
+                                   class="inline-block mt-4 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                                    Voir mon billet
+                                </a>
+                            @elseif ($reservation->statut === 'payee')
+                                <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+                                    Ton billet est en cours de préparation.
+                                </p>
                             @endif
 
                         </div>
