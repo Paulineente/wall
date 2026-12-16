@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Seance extends Model
 {
@@ -36,5 +37,10 @@ class Seance extends Model
     public function agentMenage(): BelongsTo
     {
         return $this->belongsTo(Employe::class, 'id_personne_menage', 'id_personne');
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class, 'seance_id', 'id');
     }
 }

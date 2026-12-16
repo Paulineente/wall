@@ -20,6 +20,11 @@
                     + Ajouter une séance
                 </a>
 
+                <a href="{{ route('reservations.index') }}"
+                    class="inline-block mb-6 ml-4 text-sky-400 hover:underline">
+                    Mes réservations
+                </a>
+
                 @forelse ($seances as $seance)
                     <div class="border-b border-gray-300 py-4">
                         <h2 class="text-lg font-semibold">
@@ -58,6 +63,10 @@
                             {{ $seance->agentMenage?->personne?->prenom }}
                             {{ $seance->agentMenage?->personne?->nom }}
                         </p>
+                        <a href="{{ route('reservations.create', $seance) }}"
+                            class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                            Réserver
+                        </a>
                         <div class="flex gap-4 mt-4">
                             <a href="{{ route('seances.edit', $seance) }}"
                             class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">

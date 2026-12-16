@@ -8,11 +8,16 @@ use App\Http\Controllers\GenreController;
 use App\Http\Controllers\DistributeurController;
 use App\Http\Controllers\SeanceController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::post('/stripe/webhook', [ReservationController::class, 'webhook'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class])
+    ->name('stripe.webhook');
 
 Route::middleware('auth')->group(function () {
     // routes du controller FilmsController
@@ -43,6 +48,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     // route du controller SearchController
     Route::get('/recherche', [SearchController::class, 'index'])->name('search');
-});
+    // routes du controller ReservationController
+    Route::get('/mes-reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::get('/seances/{seance}/reserver', [ReservationController::class, 'create'])->name('reservations.create');
+    Route::post('/seances/{seance}/reserver', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::get('/mes-reservations/{reservation}/paiement', [ReservationController::class, 'checkout'])->name('reservations.checkout');
+    Route::get('/mes-reservations/{reservation}/paiement-reussi', [ReservationController::class, 'success'])->name('reservations.success');
+    Route::get('/mes-reservations/{reservation}/paiement-annule', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+    });
 
 require __DIR__.'/auth.php';
