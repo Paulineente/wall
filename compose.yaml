@@ -1,3 +1,4 @@
+
 services:
     laravel.test:
         build:
@@ -23,6 +24,8 @@ services:
             - sail
         depends_on:
             - mysql
+            - meilisearch
+
     mysql:
         image: 'mysql:8.4'
         ports:
@@ -48,9 +51,25 @@ services:
                 - '-p${DB_PASSWORD}'
             retries: 3
             timeout: 5s
+
+    meilisearch:
+        image: 'getmeili/meilisearch:v1.17'
+        ports:
+            - '7700:7700'
+        environment:
+            MEILI_MASTER_KEY: '${MEILISEARCH_KEY}'
+            MEILI_NO_ANALYTICS: 'true'
+        volumes:
+            - 'sail-meilisearch:/meili_data'
+        networks:
+            - sail
+
 networks:
     sail:
         driver: bridge
+
 volumes:
     sail-mysql:
+        driver: local
+    sail-meilisearch:
         driver: local
